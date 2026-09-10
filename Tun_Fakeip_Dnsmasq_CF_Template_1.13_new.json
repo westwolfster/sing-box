@@ -49,7 +49,7 @@
     "final": "proxy_dns"
   },
   "inbounds": [
-    {"tag":"dns-in","type":"direct","listen":"127.0.0.1","listen_port":5533,"network":"udp"},
+    {"tag":"dns-in","type":"direct","listen":"0.0.0.0","listen_port":5533,"network":"udp"},
     {
       "type": "tun",
       "tag": "tun-in",
