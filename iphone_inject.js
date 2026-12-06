@@ -1,37 +1,43 @@
 /**
  * Sub-Store 远程脚本
- * 功能：从指定订阅获取节点，并注入到 sing-box 模板中
- * 模板：https://raw.githubusercontent.com/westwolfster/sing-box/refs/heads/main/iPhone_tun_new.json
- * 订阅名称：ikuuu_1211
+ * 用法：脚本链接后面加 #name=你的订阅名称
+ * 示例：https://raw.githubusercontent.com/xxx/singbox-inject.js#name=ikuuu_1211
  */
 
+const { name } = $arguments;
+
 async function operator(proxies = [], targetPlatform, context) {
-  // ========== 1. 主动获取订阅节点 ==========
+  if (!name) {
+    throw new Error("请在脚本链接后面加上 #name=你的订阅名称");
+  }
+
+  // 1. 主动拉取指定订阅的节点（sing-box 格式）
   let nodes = [];
   try {
-    const { result } = await produceArtifact({
-      type: "subscription",          // 单条订阅
-      name: "ikuuu_1211",            // 你的订阅名称
-      platform: "JSON",              // 内部格式
-      produceType: "internal"        // 返回节点数组
+    nodes = await produceArtifact({
+      name: name,
+      type: "subscription",
+      platform: "sing-box",
+      produceType: "internal"
     });
-    nodes = result || [];
   } catch (e) {
-    console.log("获取订阅失败:", e.message);
-    // 如果失败，尝试使用传入的 proxies（兜底）
-    nodes = proxies || [];
+    throw new Error(`获取订阅「${name}」失败: ${e.message}`);
   }
 
   if (!nodes || nodes.length === 0) {
-    throw new Error("没有获取到任何节点，请检查订阅名称是否为 ikuuu_1211");
+    throw new Error(`订阅「${name}」没有获取到任何节点`);
   }
 
-  // ========== 2. 获取模板 ==========
+  // 2. 获取模板内容
   let config;
   try {
+    // 优先使用当前文件内容（你设置的远程模板）
     if (typeof $content === "string" && $content.trim().startsWith("{")) {
       config = JSON.parse($content);
+    } else if (typeof $files !== "undefined" && $files[0]) {
+      config = JSON.parse($files[0]);
     } else {
+      // 兜底：直接拉取模板
       const res = await $.http.get({
         url: "https://raw.githubusercontent.com/westwolfster/sing-box/refs/heads/main/iPhone_tun_new.json"
       });
@@ -41,34 +47,23 @@ async function operator(proxies = [], targetPlatform, context) {
     throw new Error("解析模板失败: " + e.message);
   }
 
-  // ========== 3. 转换节点为 sing-box outbound ==========
-  const nodeOutbounds = nodes.map((p, i) => {
-    const node = { ...p };
+  // 3. 清理节点并提取 tag
+  const nodeOutbounds = nodes.map((node, i) => {
+    const n = { ...node };
+    if (!n.tag) n.tag = n.name || `节点${i + 1}`;
 
-    // 确保有 tag
-    if (!node.tag) {
-      node.tag = node.name || `节点${i + 1}`;
-    }
-
-    // 清理 Sub-Store 私有字段
-    [
-      "name", "id", "collectionName", "subscriptionName",
-      "_collection", "_subName", "_noResolve", "extra", "raw",
-      "collection", "subName"
-    ].forEach(k => delete node[k]);
-
-    return node;
+    // 删除 Sub-Store 私有字段
+    ["name", "id", "collectionName", "subscriptionName", "_collection", "_subName", "_noResolve", "extra", "raw"].forEach(k => delete n[k]);
+    return n;
   });
 
   const nodeTags = nodeOutbounds.map(n => n.tag);
 
-  // ========== 4. 注入到模板 ==========
-  // 找到 Auto 并填充节点
+  // 4. 注入到模板的 Auto 分组
   const auto = config.outbounds?.find(o => o.tag === "Auto");
   if (auto) {
     auto.outbounds = nodeTags;
   } else {
-    // 没有 Auto 就创建一个
     config.outbounds = config.outbounds || [];
     config.outbounds.push({
       tag: "Auto",
@@ -80,9 +75,8 @@ async function operator(proxies = [], targetPlatform, context) {
     });
   }
 
-  // 把节点 outbound 追加到末尾
+  // 5. 追加节点 outbound
   config.outbounds.push(...nodeOutbounds);
 
-  // ========== 5. 返回完整配置 ==========
   return JSON.stringify(config, null, 2);
 }
