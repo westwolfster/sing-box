@@ -77,15 +77,15 @@
   ],
   "outbounds": [
     {"tag":"direct", "type":"direct"},
-    {"tag":"Proxy", "type":"selector", "outbounds":["Auto","香港 (HK)","新加坡 (SG)","日本 (JP)","美国 (US)","direct"]},
+    {"tag":"Proxy", "type":"selector", "outbounds":["Auto","香港","新加坡","日本","美国","direct"]},
     {"tag":"Auto","type":"urltest","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
-    {"type":"selector","tag":"AI-Service","outbounds":["AI-Auto","新加坡 (SG)","日本 (JP)","韩国 (KR)","美国 (US)"]},
+    {"type":"selector","tag":"AI-Service","outbounds":["AI-Auto","新加坡","日本","韩国","美国"]},
     {"type":"urltest","tag":"AI-Auto","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
-    {"type":"urltest","tag":"香港 (HK)","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
-    {"type":"urltest","tag":"新加坡 (SG)","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
-    {"type":"urltest","tag":"日本 (JP)","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
-    {"type":"urltest","tag":"韩国 (KR)","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
-    {"type":"urltest","tag":"美国 (US)","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
+    {"type":"urltest","tag":"香港","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
+    {"type":"urltest","tag":"新加坡","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
+    {"type":"urltest","tag":"日本","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
+    {"type":"urltest","tag":"韩国","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
+    {"type":"urltest","tag":"美国","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75},
     {"type":"urltest","tag":"其它地区","outbounds":[],"url":"https://www.gstatic.com/generate_204","interval":"5m","tolerance":75}
   ],
   "route": {
